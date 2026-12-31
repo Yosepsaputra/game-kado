@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tes chat</title>
+<body style="font:18px sans-serif;margin:16px;background:#fff;color:#111"><h3>Tes sambungan chat</h3><div id="o">Sedang mengecek...</div>
+<script>
+(async()=>{
+const o=document.getElementById('o');let key='',vid='';
+try{key=(localStorage.getItem('key')||'').trim();vid=localStorage.getItem('vid')||''}catch(e){}
+const id=(vid.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/)([\w-]{11})/)||[])[1]||vid;
+o.textContent='';
+const line=t=>{const p=document.createElement('p');p.textContent=key?t.split(key).join('***'):t;o.appendChild(p)};
+const api='https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id='+encodeURIComponent(id||'dQw4w9WgXcQ');
+async function tes(n,u,opt){
+  try{const r=await fetch(u,Object.assign({cache:'no-store'},opt));let j={};try{j=await r.json()}catch(e){}
+    let t=n+': kode '+r.status;
+    if(j.error)t+=' | '+String(j.error.message).slice(0,160);
+    else if(j.items&&u.startsWith(api))t+=j.items[0]&&j.items[0].liveStreamingDetails&&j.items[0].liveStreamingDetails.activeLiveChatId?' | LIVE CHAT ADA':' | tidak ada live chat';
+    line(t)}
+  catch(e){line(n+': GAGAL ('+e.message+')')}
+}
+line('Key tersimpan: '+(key?'ada, '+key.length+' huruf':'TIDAK ADA')+' | Video: '+(id||'TIDAK ADA'));
+await tes('1 Internet lain','https://api.github.com/rate_limit');
+await tes('2 Google tanpa key','https://www.googleapis.com/discovery/v1/apis?name=youtube');
+await tes('3 YouTube tanpa key',api);
+if(key){await tes('4 Pakai key',api+'&key='+key);await tes('5 Key tanpa asal',api+'&key='+key,{referrerPolicy:'no-referrer'})}
+line('Selesai. Screenshot halaman ini.');
+line(navigator.userAgent);
+})();
+</script>
